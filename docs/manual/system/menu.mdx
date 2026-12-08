@@ -81,3 +81,6 @@ XCX 路由要求同时授权菜单节点和其下至少一个按钮节点；只�
 - [MenuClientTypeEnum](https://github.com/continew-org/continew-admin/blob/dev/continew-system/src/main/java/top/continew/admin/system/enums/MenuClientTypeEnum.java)（菜单终端类型枚举）
 - [MenuServiceImpl](https://github.com/continew-org/continew-admin/blob/dev/continew-system/src/main/java/top/continew/admin/system/service/impl/MenuServiceImpl.java)（菜单树与路由构建）
 - [前端页面 src/views/system/menu](https://github.com/continew-org/continew-admin-ui/tree/dev/src/views/system/menu)
+
+
+删除菜单会级联删除子菜单和相应角色授权关联。在同一数据库事务提交后，服务端重算受影响在线用户的权限；事务回滚时保留原授权和会话权限。

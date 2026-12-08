@@ -11,15 +11,15 @@ ContiNew Admin 后端基于 Spring Boot 3.5.16（Java 17），脚手架能力由
 
 ### 分层子包
 
-`continew-system` 的 `auth`、`system` 与 `continew-plugin` 下各插件按同一套分层子包组织：`controller`、`service`（含 `impl`）、`mapper`、`model.entity` / `model.query` / `model.req` / `model.resp`，按需补充 `enums`、`constant`、`util`、`config`、`validation`。实体继承 common 的 `BaseDO`（自带 `id`、`createUser`、`createTime`、`updateUser`、`updateTime`、`deleted` 字段），字段由 `MyBatisPlusMetaObjectHandler` 在插入与更新时自动填充。完整分层对照表见 [项目结构](/docs/admin/development/backend/structure)。
+`asw-system` 的 `auth`、`system` 与 `asw-plugin` 下各插件按同一套分层子包组织：`controller`、`service`（含 `impl`）、`mapper`、`model.entity` / `model.query` / `model.req` / `model.resp`，按需补充 `enums`、`constant`、`util`、`config`、`validation`。实体继承 common 的 `BaseDO`（自带 `id`、`createUser`、`createTime`、`updateUser`、`updateTime`、`deleted` 字段），字段由 `MyBatisPlusMetaObjectHandler` 在插入与更新时自动填充。完整分层对照表见 [项目结构](/docs/admin/development/backend/structure)。
 
 ### 内部 API 解耦
 
-跨模块调用不直接依赖对方 Service。被调方在 `continew-common` 的 `top.continew.admin.common.api` 包定义接口（如 `UserApi`），业务模块在自己的 `api/` 子包提供实现并注册为 Spring Bean，调用方只注入接口。模块依赖保持 server → system → common 单向，不会出现循环依赖。`continew-system` 的 `UserApiImpl` 都是这一模式的实例。
+跨模块调用不直接依赖对方 Service。被调方在 `asw-common` 的 `top.continew.admin.common.api` 包定义接口（如 `UserApi`），业务模块在自己的 `api/` 子包提供实现并注册为 Spring Bean，调用方只注入接口。模块依赖保持 server → system → common 单向，不会出现循环依赖。`asw-system` 的 `UserApiImpl` 都是这一模式的实例。
 
 阿里云 OCR 也遵循同一模式：其他模块注入 `OcrApi` 即可调用身份证、营业执照和发票识别，无需通过 Feign 发起进程内 HTTP 请求。
 
-微信支付 V3 也遵循同一模式：其他模块注入 `WechatPayApi` 即可调用小程序或 JSAPI 下单、订单查询、关单和通知验签解密。实现位于 `continew-plugin-wechat-pay`，公共接口和 DTO 位于 `continew-common`。
+微信支付 V3 也遵循同一模式：其他模块注入 `WechatPayApi` 即可调用小程序或 JSAPI 下单、订单查询、关单和通知验签解密。实现位于 `asw-plugin-wechat-pay`，公共接口和 DTO 位于 `asw-common`。
 
 支付插件使用普通商户公钥模式，配置来自 `sys_option` 的 `THIRD_PARTY` 类别，默认关闭。商户密钥、公钥和公钥 ID 在三方能力配置页面维护。订单 AppID 必须与配置一致，商户订单号由业务方生成并保证唯一；金额以分为单位，由服务端根据业务订单计算。
 
@@ -73,4 +73,4 @@ Controller 直接返回业务对象，Starter 全局响应（`GlobalResponseBody
 
 ## 相关源码
 
-- [continew-common 公共基类与配置](https://github.com/continew-org/continew-admin/tree/dev/continew-common/src/main/java/top/continew/admin/common)
+- [asw-common 公共基类与配置](https://github.com/continew-org/continew-admin/tree/dev/continew-common/src/main/java/top/continew/admin/common)

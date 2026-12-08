@@ -44,13 +44,13 @@ description: >
 | 工作区只有发版文件 | `git status --short` | 多余改动先 commit / stash |
 | `<revision>` 是 SNAPSHOT | `grep '<revision>[0-9.]*-SNAPSHOT' pom.xml` | 手动改 pom |
 | 父 POM 是已发布的 starter 正式版 | `grep -A4 '<parent>' pom.xml` 确认 version 无 `-SNAPSHOT`，且该版本已发布（对照本地 continew-starter 仓库 tag 或 Maven Central） | 等 starter 发版后再发 admin |
-| application.yml 版本一致 | `grep 'version:' continew-server/src/main/resources/config/application.yml` 应为 `${NEW_VERSION}-SNAPSHOT` | 同步改 |
+| application.yml 版本一致 | `grep 'version:' asw-server/src/main/resources/config/application.yml` 应为 `${NEW_VERSION}-SNAPSHOT` | 同步改 |
 | 上一个发布 tag 已 fetch 且有提交 | `git fetch origin --tags`，取最新发布 tag 为 ${PREV_TAG}，`git log ${PREV_TAG}..HEAD --oneline` | 区间空则停；网络失败（GitHub 连接重置时有发生）换代理重试 |
 | 三远端 dev 同步状态 | `git ls-remote origin/gitee/atomgit refs/heads/dev` | 记录差异，第 4 步补推 |
 | 门禁全过 | `./mvnw verify` | 先修到全过（Enforcer → Spotless → Checkstyle → 单测 → SpotBugs，见 AGENTS.md） |
 
 > 发版文件只有 4 类：`CHANGELOG.md` / `README.md` / `pom.xml` /
-> `continew-server/src/main/resources/config/application.yml`（外加可选的 docs 版本字样，见第 2 步）。
+> `asw-server/src/main/resources/config/application.yml`（外加可选的 docs 版本字样，见第 2 步）。
 > 不检查：origin/dev 领先落后、GPG、Central 凭证（应用项目无 deploy 步骤）。
 
 通过后展示并确认：

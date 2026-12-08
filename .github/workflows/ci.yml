@@ -41,4 +41,19 @@ jobs:
           cache: maven
       - name: Build and verify
         # verify 触发完整门禁：Enforcer -> Spotless check -> Checkstyle (validate) -> 编译 -> 单元测试 (test) -> SpotBugs (verify)
-        run: ./mvnw -B verify
+        run: ./mvnw -B clean verify
+      - name: Verify integration tests executed
+        if: success()
+        run: bash scripts/test/check-l2-executed.sh
+      - name: Check coverage baseline
+        if: success()
+        run: python3 scripts/test/check-coverage.py
+      - name: Upload test and coverage reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-reports
+          path: |
+            **/target/surefire-reports/**
+            **/target/site/jacoco/**
+          if-no-files-found: error

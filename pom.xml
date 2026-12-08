@@ -17,19 +17,19 @@
     </parent>
 
     <groupId>top.continew.admin</groupId>
-    <artifactId>continew-soybean-admin</artifactId>
+    <artifactId>asw-admin</artifactId>
     <version>${revision}</version>
     <packaging>pom</packaging>
 
     <name>${project.artifactId}</name>
-    <description>ContiNew Admin（Continue New Admin）持续迭代优化的前后端分离中后台管理系统框架，开箱即用，持续提供舒适的开发体验。</description>
+    <description>Asw智能开发一体化平台：最好用的全栈开发框架</description>
     <url>https://github.com/continew-org/continew-admin</url>
 
     <modules>
-        <module>continew-server</module>
-        <module>continew-module</module>
-        <module>continew-plugin</module>
-        <module>continew-common</module>
+        <module>asw-server</module>
+        <module>asw-module</module>
+        <module>asw-plugin</module>
+        <module>asw-common</module>
     </modules>
 
     <properties>
@@ -44,10 +44,11 @@
     <!-- 全局依赖版本管理 -->
     <dependencyManagement>
         <dependencies>
+
             <!-- 业务模块聚合 -->
             <dependency>
                 <groupId>${project.groupId}</groupId>
-                <artifactId>continew-module</artifactId>
+                <artifactId>asw-module</artifactId>
                 <version>${revision}</version>
                 <type>pom</type>
             </dependency>
@@ -55,56 +56,56 @@
             <!-- API 模块（存放 Controller 层代码，打包部署的模块） -->
             <dependency>
                 <groupId>${project.groupId}</groupId>
-                <artifactId>continew-server</artifactId>
+                <artifactId>asw-server</artifactId>
                 <version>${revision}</version>
             </dependency>
 
             <!-- 系统管理模块（存放系统管理模块相关功能，例如：部门管理、角色管理、用户管理等） -->
             <dependency>
                 <groupId>${project.groupId}</groupId>
-                <artifactId>continew-system</artifactId>
+                <artifactId>asw-system</artifactId>
                 <version>${revision}</version>
             </dependency>
 
             <!-- 公共模块（存放公共工具类，公共配置等） -->
             <dependency>
                 <groupId>${project.groupId}</groupId>
-                <artifactId>continew-common</artifactId>
+                <artifactId>asw-common</artifactId>
                 <version>${revision}</version>
             </dependency>
 
             <!-- 能力开放插件（后续会改造为独立插件） -->
             <dependency>
                 <groupId>${project.groupId}</groupId>
-                <artifactId>continew-plugin-open</artifactId>
+                <artifactId>asw-plugin-open</artifactId>
                 <version>${revision}</version>
             </dependency>
 
             <!-- 任务调度插件（后续会改造为独立插件） -->
             <dependency>
                 <groupId>${project.groupId}</groupId>
-                <artifactId>continew-plugin-schedule</artifactId>
+                <artifactId>asw-plugin-schedule</artifactId>
                 <version>${revision}</version>
             </dependency>
 
             <!-- 阿里云 OCR 插件 -->
             <dependency>
                 <groupId>${project.groupId}</groupId>
-                <artifactId>continew-plugin-ocr</artifactId>
+                <artifactId>asw-plugin-ocr</artifactId>
                 <version>${revision}</version>
             </dependency>
 
             <!-- 微信支付插件 -->
             <dependency>
                 <groupId>${project.groupId}</groupId>
-                <artifactId>continew-plugin-wechat-pay</artifactId>
+                <artifactId>asw-plugin-wechat-pay</artifactId>
                 <version>${revision}</version>
             </dependency>
 
             <!-- 审批插件 -->
             <dependency>
                 <groupId>${project.groupId}</groupId>
-                <artifactId>continew-plugin-approval</artifactId>
+                <artifactId>asw-plugin-approval</artifactId>
                 <version>${revision}</version>
             </dependency>
 
@@ -141,6 +142,29 @@
 
     <build>
         <plugins>
+            <!-- 单元测试覆盖率采集（为 Sonar 分析提供覆盖率数据；版本暂由本项目管理，
+                 待 Starter 父 POM 统一管理 jacoco-maven-plugin 后移除显式版本） -->
+            <plugin>
+                <groupId>org.jacoco</groupId>
+                <artifactId>jacoco-maven-plugin</artifactId>
+                <version>0.8.13</version>
+                <executions>
+                    <execution>
+                        <id>jacoco-prepare-agent</id>
+                        <goals>
+                            <goal>prepare-agent</goal>
+                        </goals>
+                    </execution>
+                    <execution>
+                        <id>jacoco-report</id>
+                        <phase>test</phase>
+                        <goals>
+                            <goal>report</goal>
+                        </goals>
+                    </execution>
+                </executions>
+            </plugin>
+
             <!-- 编译插件 -->
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
@@ -356,28 +380,6 @@
             </activation>
             <build>
                 <plugins>
-                    <!-- 单元测试覆盖率采集（为 Sonar 分析提供覆盖率数据；版本暂由本项目管理，
-                         待 Starter 父 POM 统一管理 jacoco-maven-plugin 后移除显式版本） -->
-                    <plugin>
-                        <groupId>org.jacoco</groupId>
-                        <artifactId>jacoco-maven-plugin</artifactId>
-                        <version>0.8.13</version>
-                        <executions>
-                            <execution>
-                                <id>jacoco-prepare-agent</id>
-                                <goals>
-                                    <goal>prepare-agent</goal>
-                                </goals>
-                            </execution>
-                            <execution>
-                                <id>jacoco-report</id>
-                                <phase>test</phase>
-                                <goals>
-                                    <goal>report</goal>
-                                </goals>
-                            </execution>
-                        </executions>
-                    </plugin>
                     <plugin>
                         <groupId>org.sonarsource.scanner.maven</groupId>
                         <artifactId>sonar-maven-plugin</artifactId>

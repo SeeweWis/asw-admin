@@ -1,0 +1,5 @@
+    Asw
+
+ :: ${application.name}   ::                                               v${application.version} (Profile: ${spring.profiles.active})
+ :: ContiNew Starter  ::                                               v${continew-starter.version}
+ :: Spring Boot      ::                                               v${spring-boot.version}

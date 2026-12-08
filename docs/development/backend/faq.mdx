@@ -24,8 +24,8 @@ org.springframework.web.servlet.NoHandlerFoundException: No endpoint GET /xxx
 按下面顺序排查，不要一开始就怀疑框架：
 
 1. **原版能否启动**：在没有改包名、模块与配置的原版代码上复现。原版正常，问题就在定制差异里；原版也失败再提交 Issue；
-2. **包扫描边界**：启动类 `top.continew.admin.ContiNewAdminApplication` 默认扫描 `top.continew.admin` 及其子包。把业务包移到平级的 `com.example.biz` 后不会自动扫描，要么放回启动类根包下，要么显式配置 `@ComponentScan`；
-3. **模块是否进入运行时依赖**：新增 Maven 模块后，在根 POM 的 `<modules>` 与 `dependencyManagement` 登记，并让 `continew-server` 依赖它；只聚合、不被 server 依赖的模块不会进最终应用；
+2. **包扫描边界**：启动类 `top.continew.admin.AswApplication` 默认扫描 `top.continew.admin` 及其子包。把业务包移到平级的 `com.example.biz` 后不会自动扫描，要么放回启动类根包下，要么显式配置 `@ComponentScan`；
+3. **模块是否进入运行时依赖**：新增 Maven 模块后，在根 POM 的 `<modules>` 与 `dependencyManagement` 登记，并让 `asw-server` 依赖它；只聚合、不被 server 依赖的模块不会进最终应用；
 4. **组件注解是否完整**：实现类要有 `@Service` / `@Component`，配置类要有 `@Configuration`，Mapper 按项目约定扫描；接口本身不是 Bean，必须有实现；
 5. **自动配置是否注册**：Starter 模块的自动配置类要登记在 `AutoConfiguration.imports`，并确认没有被 `spring.autoconfigure.exclude` 或 `@ConditionalOnProperty` 条件关闭；
 6. **应用基础包配置**：改包名时同步修改 `application.base-package`。它用于全局枚举字典、接口文档等扫描，虽不等同于 Spring `@ComponentScan`，但漏改会造成“Bean 在，扩展功能找不到”的另一类问题。

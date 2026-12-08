@@ -9,7 +9,7 @@
 - **第三方依赖版本不由本项目管理**：第三方依赖版本统一由父 POM（ContiNew Starter）的依赖管理供给，禁止在模块 POM 中硬编码版本号；升级基础能力通过更换 `continew-starter` parent 版本完成。
 - **内部模块依赖统一写 `${project.groupId}`**：模块 POM 中的内部依赖 groupId 一律使用 `${project.groupId}`，版本由根 POM `dependencyManagement`（`${revision}`）统一供给；`<parent>` 与项目自身坐标保持字面量。
 - **新增模块需在两处注册**：根 POM 的 `<modules>` 与根 POM `dependencyManagement`。
-- **数据库结构变更必须走 Liquibase**：新增或修改变更集后需在 `continew-server/src/main/resources/db/changelog/db.changelog-master.yaml` 登记，且 `mysql/` 与 `postgresql/` 两套 SQL 必须同步提供。
+- **数据库结构变更必须走 Liquibase**：新增或修改变更集后需在 `asw-server/src/main/resources/db/changelog/db.changelog-master.yaml` 登记，且 `mysql/` 与 `postgresql/` 两套 SQL 必须同步提供。
 - **禁止硬编码敏感凭据**：密码、密钥、token 等不得硬编码进配置或源码。`application-prod.yml` 一律使用**无默认值**的环境变量占位符（如 `${DB_PWD}`，未配置即启动失败，强制注入）；`application-dev.yml` 可保留本地示例默认值以保证开箱即用。新增凭据遵循同一模式。
 - **披露 AI 使用**：当提交中较大部分由 AI 生成时，请在 commit message 末尾追加 trailer，注明实际使用的智能体，例如：
 
@@ -20,7 +20,7 @@
 
 ## 项目概述
 
-ContiNew Admin（Continue New Admin）是基于 ContiNew Starter 构建的中后台管理系统框架，前后端分离：本仓库为后端（Spring Boot 3.5 / Java 17 的 Maven 多模块工程），前端为独立仓库 `continew-admin-ui`（Vue3 & Arco Design & TS & Vite）。**这是一个可运行的应用项目**（启动类 `top.continew.admin.ContiNewAdminApplication`，位于 continew-server 模块，默认 dev 环境端口 8000），而非类库。
+ContiNew Admin（Continue New Admin）是基于 ContiNew Starter 构建的中后台管理系统框架，前后端分离：本仓库为后端（Spring Boot 4.1.1，使用 JDK 25 验证的 Maven 多模块工程），前端为独立仓库 `continew-admin-ui`（Vue3 & Naive UI & TS & Vite）。**这是一个可运行的应用项目**（启动类 `top.continew.admin.AswApplication`，位于 asw-server 模块，默认 dev 环境端口 8000），而非类库。
 
 **当前版本**：5.0.0-SNAPSHOT（`${revision}` 统一管理） | **主分支**：`dev` | **Java**：JDK 17 | **构建**：Maven 3.9.16（`./mvnw`，Windows 为 `mvnw.cmd`）
 
@@ -30,25 +30,25 @@ Maven 多模块工程，根 `pom.xml` 用 `flatten-maven-plugin` 统一 `${revis
 
 | 模块 | 职责 |
 |:-----|:-----|
-| `continew-server` | 打包部署入口（启动类 + 通用 controller + Liquibase + 配置文件） |
-| `continew-system` | 核心业务：auth（系统认证）、system（部门/角色/用户/菜单/字典/文件/公告/系统配置等） |
-| `continew-common` | 公共基类、工具、配置（CRUD/MyBatis/Websocket/Doc/Excel/Exception） |
-| `continew-plugin` | 独立可插拔插件：open（能力开放 AK/SK）、schedule（任务调度） |
+| `asw-server` | 打包部署入口（启动类 + 通用 controller + Liquibase + 配置文件） |
+| `asw-system` | 核心业务：auth（系统认证）、system（部门/角色/用户/菜单/字典/文件/公告/系统配置等） |
+| `asw-common` | 公共基类、工具、配置（CRUD/MyBatis/Websocket/Doc/Excel/Exception） |
+| `asw-plugin` | 独立可插拔插件：open（能力开放 AK/SK）、schedule（任务调度） |
 
 ### 关键机制
 
-- **内部 API 解耦**：业务模块将对其他模块暴露的公共业务定义为接口，放在 `continew-common` 的 `top.continew.admin.common.api` 包下，由对应 biz 模块的 `api/` 目录提供实现；其他模块依赖 common 的接口而非具体实现，避免循环依赖。新增跨模块调用时遵循此模式。
+- **内部 API 解耦**：业务模块将对其他模块暴露的公共业务定义为接口，放在 `asw-common` 的 `top.continew.admin.common.api` 包下，由对应 biz 模块的 `api/` 目录提供实现；其他模块依赖 common 的接口而非具体实现，避免循环依赖。新增跨模块调用时遵循此模式。
 - **CRUD 套件**：封装于 ContiNew Starter 的 `continew-starter-crud`。`BaseController<S, L, D, Q, C>` + `@CrudRequestMapping(value, api = {...})` 声明即可自动生成 CRUD 接口，`BaseController.preHandle` 根据 API 类型自动生成并校验权限码（如 `POST /system/user` → `system:user:create`）。
 - **数据填充**：`xxx/container/` 目录配置 Crane4j 容器，基于注解完成数据映射，减少单字段联表查询。
 - **认证与权限**：Sa-Token + JWT（Token 名 `Authorization`，jwt-simple 模式）；前端传入密码经 RSA 公钥加密，后端 `SecureUtils.decryptPasswordByRsaPrivateKey` 解密；数据权限由 `DataPermissionMapper` 提供。内置用户和角色不允许变更。
 - **缓存**：ContiNew Starter 多级缓存（Caffeine L1 + Redis L2），注解走 Spring Cache（`@Cacheable` 等），命令式走 `CacheUtils`；`continew-starter.cache.multi.broadcast-enabled` 开启多 JVM 的 L1 失效广播（`evict`/`clear` 生效，`put` 不广播）。
 - **ID 生成**：CosID 雪花算法（`COSID`）。
 - **全局响应**：Starter 全局响应统一封装（`GlobalResponseBodyAdvice`），响应类 `top.continew.starter.web.model.R`。
-- **任务调度**：`continew-plugin-schedule` 通过 OpenAPI 对接独立部署的 Snail Job 服务端，`snail-job.enabled: false` 默认关闭。
+- **任务调度**：`asw-plugin-schedule` 通过 OpenAPI 对接独立部署的 Snail Job 服务端，`snail-job.enabled: false` 默认关闭。
 
 ### 分层目录约定
 
-每个业务功能按以下子包组织（参考 continew-system 的 auth/system 子包）：
+每个业务功能按以下子包组织（参考 asw-system 的 auth/system 子包）：
 
 | 子包 | 职责 |
 |:--|:--|
@@ -71,7 +71,7 @@ Maven 多模块工程，根 `pom.xml` 用 `flatten-maven-plugin` 统一 `${revis
 ./mvnw compile
 
 # 编译单个模块（含依赖模块）
-./mvnw -pl :continew-system -am compile
+./mvnw -pl :asw-system -am compile
 
 # 自动修复格式（被 Spotless 门禁拦截时使用：格式化 + 清理无用 import + 补 License Header）
 ./mvnw compile -Pformat
@@ -86,9 +86,9 @@ Maven 多模块工程，根 `pom.xml` 用 `flatten-maven-plugin` 统一 `${revis
 ./mvnw clean
 ```
 
-单元测试随 `./mvnw verify` 一并执行（`ContiNewAdminApplicationTests` 上下文加载测试依赖 MySQL/Redis 等基础设施，已在 surefire 中排除，待引入 Testcontainers 后随集成测试启用）。代码改动的验证方式是执行 `./mvnw verify` 确保门禁与单元测试全部通过。
+单元测试随 `./mvnw verify` 一并执行。跨模块集成测试位于 `asw-server/src/test`，通过 Testcontainers 使用隔离的 MySQL/Redis；无 Docker 时本地可跳过，但 CI 运行 `scripts/test/check-l2-executed.sh` 阻止整批跳过。代码改动的验证方式是执行 `./mvnw verify` 确保门禁与单元测试全部通过。
 
-运行时配置通过环境变量注入，配置文件位于 `continew-server/src/main/resources/config/`（application.yml 通用，application-dev.yml / application-prod.yml 分环境）。
+运行时配置通过环境变量注入，配置文件位于 `asw-server/src/main/resources/config/`（application.yml 通用，application-dev.yml / application-prod.yml 分环境）。
 
 - **非凭据项**（dev/prod 均有默认值）：`DB_HOST`、`DB_PORT`、`DB_USER`、`DB_NAME`；`REDIS_HOST`、`REDIS_PORT`、`REDIS_DB`。
 - **凭据项**：dev 保留弱默认值便于本地启动；**prod 无默认值、必须注入，缺失即启动失败**。涉及 `DB_PWD`、`REDIS_PWD`、`FIELD_ENCRYPT_PASSWORD`、`FIELD_ENCRYPT_PUBLIC_KEY` / `FIELD_ENCRYPT_PRIVATE_KEY`，以及启用调度时需要的 `SCHEDULE_PASSWORD`、`SCHEDULE_TOKEN`（Snail Job 控制台密码与接入组 token）。
@@ -105,7 +105,7 @@ Maven 多模块工程，根 `pom.xml` 用 `flatten-maven-plugin` 统一 `${revis
 
 构建过程**不会修改任何源码文件**；`-Pformat` 是唯一会修改源码的 profile。不要用 IDE 格式化或 `git diff --check` 替代 Spotless 门禁。IDE 格式化引擎是另一套实现，可能放行项目格式化器拒绝的代码。
 
-Sonar 分析使用 `./mvnw verify -Psonar`（激活 JaCoCo），日常 `./mvnw verify` 不激活。
+日常 `./mvnw verify` 生成 JaCoCo 覆盖率报告；Sonar 分析使用 `./mvnw verify -Psonar`。
 
 ## 代码风格
 

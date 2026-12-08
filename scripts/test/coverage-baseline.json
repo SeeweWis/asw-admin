@@ -1,0 +1,30 @@
+{
+  "asw-common": {
+    "LINE": 39.7,
+    "BRANCH": 32.7
+  },
+  "asw-module/asw-system": {
+    "LINE": 33.3,
+    "BRANCH": 30.0
+  },
+  "asw-plugin/asw-plugin-schedule": {
+    "LINE": 56.9,
+    "BRANCH": 84.6
+  },
+  "asw-plugin/asw-plugin-approval": {
+    "LINE": 42.0,
+    "BRANCH": 27.3
+  },
+  "asw-plugin/asw-plugin-ocr": {
+    "LINE": 89.1,
+    "BRANCH": 67.6
+  },
+  "asw-plugin/asw-plugin-wechat-pay": {
+    "LINE": 90.1,
+    "BRANCH": 63.3
+  },
+  "asw-server": {
+    "LINE": 25.7,
+    "BRANCH": 24.6
+  }
+}

@@ -76,3 +76,6 @@ CRUD 接口的权限码由 `BaseController.preHandle` 按 API 类型自动生成
 - [UserController](https://github.com/continew-org/continew-admin/blob/dev/continew-system/src/main/java/top/continew/admin/system/controller/UserController.java)（/system/user 接口与权限码）
 - [UserServiceImpl](https://github.com/continew-org/continew-admin/blob/dev/continew-system/src/main/java/top/continew/admin/system/service/impl/UserServiceImpl.java)（导入导出、重置密码、分配角色）
 - [前端页面 src/views/system/user](https://github.com/continew-org/continew-admin-ui/tree/dev/src/views/system/user)
+
+
+本系统上传的头像保存为库内路径，返回用户资料时按文件所属存储装配访问 URL。外部头像链接保持原值；切换默认存储不应改变已上传头像的所属存储。

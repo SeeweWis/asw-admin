@@ -76,3 +76,10 @@ description: 文件的上传、预览、分片上传、秒传与回收站，以�
 - [FileRecycleController](https://github.com/continew-org/continew-admin/blob/dev/continew-system/src/main/java/top/continew/admin/system/controller/FileRecycleController.java)（回收站接口）
 - [FileServiceImpl](https://github.com/continew-org/continew-admin/blob/dev/continew-system/src/main/java/top/continew/admin/system/service/impl/FileServiceImpl.java)（上传、秒传、统计逻辑）
 - [前端页面 src/views/system/file](https://github.com/continew-org/continew-admin-ui/tree/dev/src/views/system/file)
+
+
+## 存储名称与回收站
+
+上传文件的物理名称使用唯一 ID 加扩展名；列表和下载名称使用 `originalName`。同目录可以上传同名文件，旧存储文件继续按已有路径读取。修改文件仅支持重命名，不能借 `parentPath` 移动文件；名称最长 255 字符。
+
+主文件与缩略图一同进入回收站。旧数据中存在共享路径时，还原会保留其他记录需要的副本，永久删除不会移除仍被引用的对象。清空回收站分批处理物理路径。

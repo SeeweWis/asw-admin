@@ -3,7 +3,7 @@ title: 任务调度
 description: 任务调度模块基于 Snail Job 实现分布式任务调度；需独立部署调度服务端并配置启用后，才能在线管理任务与查看执行日志。
 ---
 
-任务调度模块位于 `continew-plugin-schedule`，底层调度引擎为 Snail Job 1.10.0。整体分三部分：独立部署的调度中心服务端（Snail Job Server，负责任务分发与重试）、内嵌在业务服务中的客户端（`snail-job-client-starter`，注册并执行具体任务）、ContiNew Admin 的管理界面（经 OpenFeign 调用 Snail Job OpenAPI 做任务与日志管理）。调度数据落库于独立的 `sj_*` 系列表（23 张），与业务库分离。
+任务调度模块位于 `asw-plugin-schedule`，底层调度引擎为 Snail Job 1.10.0。整体分三部分：独立部署的调度中心服务端（Snail Job Server，负责任务分发与重试）、内嵌在业务服务中的客户端（`snail-job-client-starter`，注册并执行具体任务）、ContiNew Admin 的管理界面（经 OpenFeign 调用 Snail Job OpenAPI 做任务与日志管理）。调度数据落库于独立的 `sj_*` 系列表（23 张），与业务库分离。
 
 ## 启用开关与默认状态
 
@@ -64,3 +64,6 @@ prod 环境 `SCHEDULE_PASSWORD` 与 `SCHEDULE_TOKEN` 无默认值，必须由环
 - [JobController.java](https://github.com/continew-org/continew-admin/blob/dev/continew-plugin/continew-plugin-schedule/src/main/java/top/continew/admin/schedule/controller/JobController.java) 与 [JobLogController.java](https://github.com/continew-org/continew-admin/blob/dev/continew-plugin/continew-plugin-schedule/src/main/java/top/continew/admin/schedule/controller/JobLogController.java)：任务与任务日志 API
 - [SnailJobConfiguration.java](https://github.com/continew-org/continew-admin/blob/dev/continew-plugin/continew-plugin-schedule/src/main/java/top/continew/admin/schedule/config/SnailJobConfiguration.java)：客户端装配与日志上报
 - [continew-admin-ui/src/views/schedule/](https://github.com/continew-org/continew-admin-ui/tree/dev/src/views/schedule)：前端页面
+
+
+调度认证拦截器仅绑定调度 Feign 客户端，不注册为全局拦截器，其他 Feign 调用不携带调度认证头。

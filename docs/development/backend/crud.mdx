@@ -42,7 +42,7 @@ CRUD 接口的权限码不需要在代码里登记，但要在「菜单管理」
 <Steps>
 <Step>
 
-建表与实体。表遵循公共字段约定（`id`、`create_user`、`create_time`、`update_user`、`update_time`、`deleted`），脚本放进 `continew-server` 的 Liquibase changelog。实体继承 `BaseDO` 即获得全部公共字段。
+建表与实体。表遵循公共字段约定（`id`、`create_user`、`create_time`、`update_user`、`update_time`、`deleted`），脚本放进 `asw-server` 的 Liquibase changelog。实体继承 `BaseDO` 即获得全部公共字段。
 
 ```java
 @Data

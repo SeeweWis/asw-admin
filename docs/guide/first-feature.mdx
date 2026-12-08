@@ -34,15 +34,15 @@ CREATE TABLE IF NOT EXISTS `sys_post` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='岗位表';
 ```
 
-字段注释要准确描述业务含义。走正式变更管理时，把建表语句加入 `continew-server/src/main/resources/db/changelog/mysql` 并在 `db.changelog-master.yaml` 登记；仓库约定数据库结构变更同时提供 MySQL 与 PostgreSQL 两套 SQL（见 AGENTS.md）。上面的 DDL 是 MySQL 方言，PostgreSQL 版本需另写到 `db/changelog/postgresql`。`db.changelog-master.yaml` 默认启用 MySQL includes；选择 PostgreSQL 部署时按[部署](/docs/admin/reference/deployment#切换到-postgresql)的步骤切换 includes。
+字段注释要准确描述业务含义。走正式变更管理时，把建表语句加入 `asw-server/src/main/resources/db/changelog/mysql` 并在 `db.changelog-master.yaml` 登记；仓库约定数据库结构变更同时提供 MySQL 与 PostgreSQL 两套 SQL（见 AGENTS.md）。上面的 DDL 是 MySQL 方言，PostgreSQL 版本需另写到 `db/changelog/postgresql`。`db.changelog-master.yaml` 默认启用 MySQL includes；选择 PostgreSQL 部署时按[部署](/docs/admin/reference/deployment#切换到-postgresql)的步骤切换 includes。
 
 
 
 ## 第 2 步：实现 CRUD
 
-在 `continew-module/continew-system` 的业务包中添加实体、Mapper、查询条件、请求与响应模型和 Service。Controller 继承 common 的 `BaseController`，通过 `@CrudRequestMapping` 只开放需要的 API；复杂校验与领域规则留在 Service。前端在 `src/service/api` 增加接口封装，在 `src/views` 添加列表和表单页面。
+在 `asw-module/asw-system` 的业务包中添加实体、Mapper、查询条件、请求与响应模型和 Service。Controller 继承 common 的 `BaseController`，通过 `@CrudRequestMapping` 只开放需要的 API；复杂校验与领域规则留在 Service。前端在 `src/service/api` 增加接口封装，在 `src/views` 添加列表和表单页面。
 
-实体继承 `BaseDO` 复用审计字段。查询条件与响应模型保持和现有 system 功能一致。跨模块访问时，在 `continew-common` 定义 API 接口，再由业务模块实现，避免模块循环依赖。
+实体继承 `BaseDO` 复用审计字段。查询条件与响应模型保持和现有 system 功能一致。跨模块访问时，在 `asw-common` 定义 API 接口，再由业务模块实现，避免模块循环依赖。
 
 CRUD 权限码由 API 类型生成。例如 `POST /system/post` 对应 `system:post:create`，Controller 的 API 声明要和菜单按钮权限保持一致。
 

@@ -4,7 +4,7 @@ description: 了解 ContiNew Admin 配置文件的组织方式、环境变量注
 icon: Settings
 ---
 
-ContiNew Admin 后端的配置文件全部位于 `continew-server` 模块的 `src/main/resources/config/` 目录，共三份。本页只回答三个问题：配置怎么分文件、环境变量怎么注入、某个配置该归谁管。具体配置块的含义与取值去对应的任务页查，不在这里复述。
+ContiNew Admin 后端的配置文件全部位于 `asw-server` 模块的 `src/main/resources/config/` 目录，共三份。本页只回答三个问题：配置怎么分文件、环境变量怎么注入、某个配置该归谁管。具体配置块的含义与取值去对应的任务页查，不在这里复述。
 
 | 文件 | 激活方式 | 内容 |
 |:-----|:---------|:-----|
@@ -18,7 +18,7 @@ OCR 凭据和开关在「系统配置 -> 三方能力配置」中维护，参数
 
 ## 微信支付 V3
 
-微信支付 V3 由 `continew-plugin-wechat-pay` 提供，依赖 WxJava Pay `4.8.6-20261010.094603`。商户 AppID、商户号、商户证书序列号、商户私钥、API v3 密钥、微信支付公钥与公钥 ID 和通知地址在「系统配置 -> 三方能力配置」的微信支付区域维护，配置保存在 `sys_option`。插件通过 `WechatPayApi` 提供普通商户公钥模式下的进程内下单、订单查询、关单以及通知验签解密能力，密钥字段不会由参数接口回显。
+微信支付 V3 由 `asw-plugin-wechat-pay` 提供，依赖 WxJava Pay `4.8.6-20261010.094603`。商户 AppID、商户号、商户证书序列号、商户私钥、API v3 密钥、微信支付公钥与公钥 ID 和通知地址在「系统配置 -> 三方能力配置」的微信支付区域维护，配置保存在 `sys_option`。插件通过 `WechatPayApi` 提供普通商户公钥模式下的进程内下单、订单查询、关单以及通知验签解密能力，密钥字段不会由参数接口回显。
 
 ## Soybean 前端刷新 Cookie
 
@@ -41,7 +41,7 @@ dev 预置了字段加密的示例 RSA 密钥对与 AES 密钥，仅供本地联
 
 配置文件中所有 `${VAR}` 形式的值都来自环境变量。非凭据类变量在 dev 中带默认值，可以不改；凭据类变量在 prod 中强制注入，缺失即启动失败，这是有意设计，让配置问题在启动期暴露而不是运行到一半才炸。
 
-本地用 IDEA 启动时，在运行配置的 Environment variables 里追加；Docker 部署通过 compose 的 `environment` 段注入，见[部署](/docs/admin/reference/deployment)。完整的变量清单（用途、dev 默认值、prod 是否必填）见[环境变量参考](/docs/admin/reference/environment)。
+本地用 IDEA 启动时，在运行配置的 Environment variables 里追加；生产环境继续通过环境变量注入，新部署流程待确定，见[部署](/docs/admin/reference/deployment)。完整的变量清单（用途、dev 默认值、prod 是否必填）见[环境变量参考](/docs/admin/reference/environment)。
 
 <Callout type="info">
 变量名统一大写下划线风格，与配置里的 `${...}` 占位一一对应。新增凭据时沿用同一模式：prod 中不给默认值。
@@ -71,6 +71,6 @@ dev 预置了字段加密的示例 RSA 密钥对与 AES 密钥，仅供本地联
 
 ## 相关源码
 
-- [continew-server/src/main/resources/config/application.yml](https://github.com/continew-org/continew-admin/blob/dev/continew-server/src/main/resources/config/application.yml)
-- [continew-server/src/main/resources/config/application-dev.yml](https://github.com/continew-org/continew-admin/blob/dev/continew-server/src/main/resources/config/application-dev.yml)
-- [continew-server/src/main/resources/config/application-prod.yml](https://github.com/continew-org/continew-admin/blob/dev/continew-server/src/main/resources/config/application-prod.yml)
+- [asw-server/src/main/resources/config/application.yml](https://github.com/continew-org/continew-admin/blob/dev/continew-server/src/main/resources/config/application.yml)
+- [asw-server/src/main/resources/config/application-dev.yml](https://github.com/continew-org/continew-admin/blob/dev/continew-server/src/main/resources/config/application-dev.yml)
+- [asw-server/src/main/resources/config/application-prod.yml](https://github.com/continew-org/continew-admin/blob/dev/continew-server/src/main/resources/config/application-prod.yml)

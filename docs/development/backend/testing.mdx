@@ -1,0 +1,29 @@
+---
+title: 测试
+description: 执行单元测试、真实 HTTP 与数据库集成测试，并检查测试报告。
+---
+
+## 执行
+
+使用 JDK 25 和项目 Maven Wrapper：
+
+```bash
+./mvnw clean verify
+bash scripts/test/check-l2-executed.sh
+```
+
+各模块的单元测试位于自身 `src/test/java`。跨模块测试集中在 `asw-server/src/test/java/top/continew/admin/it/`，沿用原有模块结构，没有额外测试模块。
+
+Testcontainers 使用临时 MySQL 8.4.13、Redis 7.2.17，数据库由 Liquibase 初始化。真实 HTTP 测试通过随机端口验证认证接口；数据库、缓存及事务测试使用同一隔离环境。测试不读取生产数据库，也不部署应用到生产环境。
+
+无 Docker 的本地环境会跳过依赖容器的用例。CI 从干净构建开始，必须执行至少 20 个集成测试，否则防漏跑脚本使检查失败。单元测试不能抵消集成测试跳过。
+
+## 覆盖范围
+
+- 文件存储名、原始名称、头像 URL 装配、回收站共享路径和缩略图处理。
+- 菜单级联删除、授权关联清理、事务提交后在线权限撤销及回滚保留。
+- 调度 Feign 拦截器只影响显式绑定的客户端。
+- 用户、角色、字典、参数、缓存和会话基础能力。
+- HTTP 登录、令牌刷新、注销及未登录拒绝访问。
+
+默认构建生成各模块的 `target/site/jacoco/` 和 `target/surefire-reports/`。CI 归档报告；检查模块覆盖率使用 `python3 scripts/test/check-coverage.py`；模块覆盖率基线见 `scripts/test/coverage-baseline.json`，只比较对应模块的生产代码，不把测试行数当覆盖率。
