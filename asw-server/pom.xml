@@ -183,8 +183,8 @@
                 <spring-boot.repackage.skip>true</spring-boot.repackage.skip>
                 <!-- 启动类 -->
                 <main-class>top.continew.admin.AswApplication</main-class>
-                <!-- 程序 jar 输出目录 -->
-                <bin-path>bin/</bin-path>
+                <!-- 打包输出根目录（项目根下的 项目名称-jar 目录） -->
+                <package-path>${project.parent.basedir}/${project.parent.name}-jar</package-path>
                 <!-- 配置文件输出目录 -->
                 <config-path>config/</config-path>
                 <!-- 依赖 jar 输出目录 -->
@@ -192,6 +192,18 @@
             </properties>
             <build>
                 <plugins>
+                    <!-- 清理打包输出目录 -->
+                    <plugin>
+                        <groupId>org.apache.maven.plugins</groupId>
+                        <artifactId>maven-clean-plugin</artifactId>
+                        <configuration>
+                            <filesets>
+                                <fileset>
+                                    <directory>${package-path}</directory>
+                                </fileset>
+                            </filesets>
+                        </configuration>
+                    </plugin>
                     <plugin>
                         <groupId>org.apache.maven.plugins</groupId>
                         <artifactId>maven-jar-plugin</artifactId>
@@ -207,17 +219,17 @@
                                 <manifest>
                                     <mainClass>${main-class}</mainClass>
                                     <!-- 为 MANIFEST.MF 中的 Class-Path 加入依赖 jar 目录前缀 -->
-                                    <classpathPrefix>../${lib-path}</classpathPrefix>
+                                    <classpathPrefix>${lib-path}</classpathPrefix>
                                     <addClasspath>true</addClasspath>
                                     <!-- jar 包不包含唯一版本标识 -->
                                     <useUniqueVersions>false</useUniqueVersions>
                                 </manifest>
                                 <manifestEntries>
                                     <!--为 MANIFEST.MF 中的 Class-Path 加入配置文件目录前缀 -->
-                                    <Class-Path>../${config-path}</Class-Path>
+                                    <Class-Path>${config-path}</Class-Path>
                                 </manifestEntries>
                             </archive>
-                            <outputDirectory>${project.build.directory}/app/${bin-path}</outputDirectory>
+                            <outputDirectory>${package-path}</outputDirectory>
                         </configuration>
                     </plugin>
                     <!-- 拷贝依赖 jar -->
@@ -232,7 +244,7 @@
                                     <goal>copy-dependencies</goal>
                                 </goals>
                                 <configuration>
-                                    <outputDirectory>${project.build.directory}/app/${lib-path}</outputDirectory>
+                                    <outputDirectory>${package-path}/${lib-path}</outputDirectory>
                                 </configuration>
                             </execution>
                         </executions>
@@ -262,7 +274,7 @@
                                             </includes>
                                         </resource>
                                     </resources>
-                                    <outputDirectory>${project.build.directory}/app/${config-path}</outputDirectory>
+                                    <outputDirectory>${package-path}/${config-path}</outputDirectory>
                                 </configuration>
                             </execution>
                         </executions>

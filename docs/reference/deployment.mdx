@@ -14,7 +14,7 @@ description: 标准 Maven 打包产物和生产环境配置；新的部署方式
 ./mvnw package
 ```
 
-默认瘦包产物位于 `asw-server/target/app/`，包含 `bin/`、`lib/`、`config/`，必须整体保留。需要包含依赖的可执行 JAR 时使用 `./mvnw package -Pfat-jar`。
+默认瘦包产物位于项目根下的 `asw-admin-jar/`，包含 `config/`、`lib/` 与 `asw-admin.jar`，必须整体保留。需要包含依赖的可执行 JAR 时使用 `./mvnw package -Pfat-jar`。
 
 ## 生产配置
 
